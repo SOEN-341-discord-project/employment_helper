@@ -90,21 +90,51 @@ router.patch("/jobs/:id", async function (req, res) {
 
 // GET /api/recruiter/jobs/:id/applications: applicants for one owned posting.
 router.get("/jobs/:id/applications", async function (req, res) {
-  if (!isValidId(req.params.id)) { return res.status(400).json({ error: "Invalid job." }); }
+  if (!isValidId(req.params.id)) { return res.status(400).json({ error: "Invalid job"}); } //non valid jobs return errors
+
+  const {status, from, to } = req.query; //filter read
+
+  if (status !== undefined && !statuses.includes(status)) {
+    return res.status(400).json({ error: "Please choose a valied filter"});
+  }
+  //date creation either null or new date created
+  const fromDate = from !== undefined ? new Date(from) : null;
+  const toDate = to !== undefined ? new Date(to) : null;
+  if ((fromDate && Number.isNaN(fromDate.getTime())) || (toDate && Number.isNan(toDate.getTime()))) {
+    return res.status(400).json({ error: "Choose valid dates"}); // Date selection error handling
+  }
+
+  //Verifying Date application
+  if (fromDate && toDate && fromDate >= toDate) {
+    return res.status(400).json({ error: "The start date must be before the end date"});
+  }
+
   try {
     if (!await findOwnedJob(req.params.id, req.user.id)) {
-      return res.status(404).json({ error: "Posting not found in your account." });
+      return res.status(404).json({ error: "Posting not found"});
     }
-    const { data, error } = await supabase.from("applications")
-      .select("id, applicant_name, applicant_email, resume_name, status, interview_at, created_at")
-      .eq("job_id", req.params.id).order("created_at", { ascending: false });
-    if (error) { throw error; }
-    res.json(data);
-  } catch (error) {
-    console.error("Applicant loading failed:", error);
-    res.status(500).json({ error: "Unable to load applicants." });
+  
+  //supabase query adding filters 
+  let query = supabase.from("applications")
+  .select("id, applicant_name, applicant_email, resume_name, status, interview_at, created_at")
+  .eq("job_id", req.params.id);
+
+  if (status) { query = query.eq("status", status); }
+  if (fromDate) {query = query.get("created_at", fromDate.toISOString()); }
+  if (toDate) { query = query.lt("created_at", toDate.toISOString()); }
+
+  //After verification ping supabase
+
+  const { data, error } = await query.order("created_at", {ascending: false});
+  if (error ) {throw error; }
+  res.json(data);
   }
-});
+
+  catch (error) {
+    console.erorr("Applicant loading failed:", error);
+    res.status(500).json({erorr: "Unable to load applicants"});
+  }
+})
 
 // Find an application only when its job belongs to this recruiter.
 async function findOwnedApplication(id, userId) {
