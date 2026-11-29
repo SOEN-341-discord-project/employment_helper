@@ -100,7 +100,7 @@ router.get("/jobs/:id/applications", async function (req, res) {
   //date creation either null or new date created
   const fromDate = from !== undefined ? new Date(from) : null;
   const toDate = to !== undefined ? new Date(to) : null;
-  if ((fromDate && Number.isNaN(fromDate.getTime())) || (toDate && Number.isNan(toDate.getTime()))) {
+  if ((fromDate && Number.isNaN(fromDate.getTime())) || (toDate && Number.isNaN(toDate.getTime()))) {
     return res.status(400).json({ error: "Choose valid dates"}); // Date selection error handling
   }
 
@@ -120,7 +120,7 @@ router.get("/jobs/:id/applications", async function (req, res) {
   .eq("job_id", req.params.id);
 
   if (status) { query = query.eq("status", status); }
-  if (fromDate) {query = query.get("created_at", fromDate.toISOString()); }
+  if (fromDate) {query = query.gte("created_at", fromDate.toISOString()); }
   if (toDate) { query = query.lt("created_at", toDate.toISOString()); }
 
   //After verification ping supabase
@@ -131,8 +131,8 @@ router.get("/jobs/:id/applications", async function (req, res) {
   }
 
   catch (error) {
-    console.erorr("Applicant loading failed:", error);
-    res.status(500).json({erorr: "Unable to load applicants"});
+    console.error("Applicant loading failed:", error);
+    res.status(500).json({error: "Unable to load applicants"});
   }
 })
 
