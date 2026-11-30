@@ -21,4 +21,32 @@
 - Main commit: `4b00a1a`.
 - Pull Request: #61
 
-**Total time — 4 hours**
+---
+
+## Personalized AI Job Matching — Second AI Feature
+
+- Implemented personalized job recommendations based on the user's saved resume.
+- Integrated Google Gemini to compare the resume with active job postings.
+- Added AI match scores, personalized explanations, and missing skills.
+- Limited recommendations to five jobs, ranked by match score.
+- Implemented duplicate job filtering and AI response validation.
+- Integrated the feature into the existing job listings page.
+
+## Testing and Validation
+
+- Added 10 unit tests for the AI job matching feature.
+- Tested invalid scores, duplicate recommendations, unknown job IDs, and empty results.
+- Manually tested personalized recommendations using a sample resume.
+- Ran the complete automated test suite successfully with 20 tests passing.
+
+## Time and Supporting Evidence
+
+- Backend implementation and Gemini integration — 1 hour.
+- Frontend implementation and styling — 1 hour.
+- Unit testing, debugging, and manual validation — 2 hour.
+- Main commit: 
+- Pull Request: 
+
+**Second AI feature total time — 4 hours**
+
+**Total Sprint 4 contribution time — 8 hours**

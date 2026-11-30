@@ -12,6 +12,7 @@ const app = express();
 const profileRoutes = require("./routes/profile");
 const jobRoutes = require("./routes/jobs");
 const aiFeedbackRoutes = require("./routes/aiFeedback");
+const aiJobMatchingRoutes = require("./routes/aiJobMatching");
 // Features 3 and 4: applications and recruiter posting management.
 const applicationRoutes = require("./routes/applications");
 const recruiterRoutes = require("./routes/recruiter");
@@ -43,6 +44,7 @@ app.use("/api/recruiter", recruiterRoutes);
 //sprint-3-feature-2
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai-feedback", aiFeedbackRoutes);
+app.use("/api/ai-job-matching", aiJobMatchingRoutes);
 app.use("/api/notifications", notificationRouter);
 
 const diskstorage = multer.diskStorage({
