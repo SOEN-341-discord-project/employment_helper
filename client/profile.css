@@ -92,3 +92,10 @@ body {
 .field:has(select) {
   margin: 17px 0;
 }
+
+#aiFeedback {
+  white-space: pre-line;
+  margin-top: 10px;
+  line-height: 1.5;
+  font-size: 12px;
+}

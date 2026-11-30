@@ -7,6 +7,7 @@ const saveButton = document.querySelector("#save");
 const cancelButton = document.querySelector("#cancel");
 const aiFeedbackButton = document.querySelector("#aiFeedbackButton");
 const aiFeedback = document.querySelector("#aiFeedback");
+const aiJobSelect = document.querySelector("#aiJobSelect");
 
 // Find the two links and the container that holds them.
 const resumeLinks = document.getElementById("resumeLinks");
@@ -183,6 +184,29 @@ cancelButton.addEventListener("click", function () {
   profileMessage.textContent = "";
 });
 
+async function loadJobs() {
+  try {
+    const response = await fetch("/api/jobs");
+    const jobs = await response.json();
+
+    if (!response.ok) {
+      return;
+    }
+
+    jobs.forEach(function (job) {
+      const option = document.createElement("option");
+
+      option.value = job.id;
+      option.textContent = job.title + " - " + job.company;
+
+      aiJobSelect.appendChild(option);
+    });
+
+  } catch (error) {
+    console.log("Could not load jobs.");
+  }
+}
+
 
 async function loadProfile() {
   saveButton.disabled = true;
@@ -243,14 +267,25 @@ async function loadProfile() {
 }
 
 aiFeedbackButton.addEventListener("click", async function () {
+  const jobId = aiJobSelect.value;
+
+  if (!jobId) {
+    aiFeedback.textContent = "Please select a job first.";
+    return;
+  }
+
   aiFeedback.textContent = "Getting AI feedback...";
 
   try {
     const response = await fetch("/api/ai-feedback", {
       method: "POST",
       headers: {
-        Authorization: sessionStorage.getItem("accessToken")
-      }
+        Authorization: sessionStorage.getItem("accessToken"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        jobId: jobId
+      })
     });
 
     const data = await response.json();
@@ -268,3 +303,4 @@ aiFeedbackButton.addEventListener("click", async function () {
 
 
 loadProfile();
+loadJobs();
