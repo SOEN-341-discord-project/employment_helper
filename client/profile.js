@@ -28,7 +28,7 @@ async function loadResumeLinks() {
   }
 
   try {
-    const response = await fetch("/api/profile/resume-links", {
+    const response = await authenticatedFetch("/api/profile/resume-links", {
       // Send the login token so the server can identify the user.
       headers: { Authorization: sessionStorage.getItem("accessToken") }
     });
@@ -106,11 +106,7 @@ form.addEventListener("submit", async function (event) {
    profileMessage.textContent = "";
 
 
-   // if theres no selected or saved file the submission wont work and the message is going to be displayed 
-  if (!file && !hasSavedResume) {
-  profileMessage.textContent = "Please select a résumé before saving.";
-  return;
-}
+  // Users can save their profile first and upload a résumé later.
 
 
 // if there is a message ( error message ) the submission wont work
@@ -135,7 +131,7 @@ cancelButton.disabled = true;
 
 
 try {
-  const response = await fetch( "/api/profile", {
+  const response = await authenticatedFetch( "/api/profile", {
     method: "POST",
     headers: {
       Authorization: sessionStorage.getItem("accessToken")
@@ -148,8 +144,9 @@ try {
   if (response.ok) {
     // Remember the successfully submitted values.
     savedProfile = formData;
-   savedResumeName = "Saved résumé: " + data.profile.resume_name;
-   hasSavedResume = true;
+   hasSavedResume = Boolean(data.profile.resume_path);
+   savedResumeName = hasSavedResume
+     ? "Saved résumé: " + data.profile.resume_name : "No résumé uploaded";
 
 
      // name is there but not the actual file so we dont waste 
@@ -220,7 +217,7 @@ async function loadProfile() {
   }
 
   try {
-    const response = await fetch("/api/profile", {
+    const response = await authenticatedFetch("/api/profile", {
       headers: {
         Authorization: token
       }
@@ -234,6 +231,12 @@ async function loadProfile() {
     }
 
     const profile = data.profile;
+
+    // Both account types share this form. The role comes from the server.
+    document.getElementById("profileTitle").textContent =
+      data.accountType === "recruiter" ? "Recruiter profile" : "Job seeker profile";
+    form.elements.fullName.value = data.user.fullName;
+    form.elements.email.value = data.user.email;
 
     if (profile) {
       form.elements.fullName.value = profile.name;
@@ -277,7 +280,7 @@ aiFeedbackButton.addEventListener("click", async function () {
   aiFeedback.textContent = "Getting AI feedback...";
 
   try {
-    const response = await fetch("/api/ai-feedback", {
+    const response = await authenticatedFetch("/api/ai-feedback", {
       method: "POST",
       headers: {
         Authorization: sessionStorage.getItem("accessToken"),
