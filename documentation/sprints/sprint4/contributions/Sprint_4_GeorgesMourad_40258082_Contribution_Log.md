@@ -44,8 +44,8 @@
 - Backend implementation and Gemini integration — 1 hour.
 - Frontend implementation and styling — 1 hour.
 - Unit testing, debugging, and manual validation — 2 hour.
-- Main commit: 
-- Pull Request: 
+- Main commit: `92824cf`
+- Pull Request: #67
 
 **Second AI feature total time — 4 hours**
 
