@@ -145,7 +145,7 @@ function makeJobCard(job) {
     applyButton.disabled = true; // Prevent repeated clicks while saving.
     applyMessage.textContent = "Submitting application...";
     try {
-      const response = await fetch("/api/applications", {
+      const response = await authenticatedFetch("/api/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: token },
         body: JSON.stringify({ job_id: job.id })

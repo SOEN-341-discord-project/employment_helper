@@ -27,7 +27,8 @@ form.addEventListener("submit", async function (event) {
 if (response.status === 401) {
   message.textContent = "Incorrect email or password.";
 } else if (response.ok) {
-  sessionStorage.setItem("accessToken", data.accessToken);
+  // Save the access token, renewal token, and expiry together for this tab.
+  saveSession(data);
   window.location.href = "profile.html";
 } else {
   message.textContent = data.error || "Error. Try again.";

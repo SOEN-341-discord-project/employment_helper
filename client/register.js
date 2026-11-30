@@ -19,11 +19,12 @@ form.addEventListener("submit", async function (event) {
   return message.textContent="Password must contain a number.";
 }
 
-  if (passw.length < 5 || passw.length > 15) {
-    return message.textContent ="Password range is 5 to 15 characters.";
+  // Match the server rule. Longer passwords are allowed for new accounts.
+  if (passw.length < 8 || passw.length > 72) {
+    return message.textContent ="Password must be 8 to 72 characters.";
   }
 
-  if (!/[!@#$%^&()]/.test(passw)) {
+  if (!/[!@#$%^&*()]/.test(passw)) {
     return message.textContent = "Password must contain at least one of these: * ! @ # $ % ^ & ( ) ";
   }
 

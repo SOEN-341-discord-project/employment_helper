@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your profile | CareerConnect</title>
   <link rel="stylesheet" href="navbar.css">
   <link rel="stylesheet" href="profile.css">
+  <script src="session.js" defer></script>
   <script src="profile.js" defer></script>
   <script src="navbar.js" defer></script>
   <!-- waits for the html to be done before
@@ -18,6 +21,8 @@
   <div id="navbar"></div>
 
   <form class="profile" id="profileForm">
+      <h1 id="profileTitle">Your profile</h1>
+      <p class="comment">Update your professional information and manage your résumé.</p>
       <label class="field">Full name
         <input 
         name="fullName" 
@@ -25,14 +30,15 @@
         maxlength="100" 
         required
         placeholder="Enter your Full name"></label>
-      <label class="field"> Email 
+      <label class="field"> Contact email 
         <input 
         name="email" 
         type="email" 
         maxlength="100" 
         required 
         placeholder="Enter your email"> </label>
-      <label class="field"> Skills
+      <span class="comment">Changing this contact address does not change your login email.</span>
+      <label class="field"> Skills and expertise
         <input 
         name="skills" 
         type="text"
@@ -44,11 +50,13 @@
        <!--RESUME -->
       <div class="field">
 
-        <label for="resumeFile">Résumé</label>
+        <label for="resumeFile">Résumé (optional until you apply)</label>
+        <p class="comment">PDF or Word, up to 5 MB. Upload another file to replace your saved résumé.</p>
 
         <div class="resume-upload">
 
           <button type="button" 
+           aria-label="Choose a résumé file"
            onclick="document.getElementById('resumeFile').click()">
             <img src="paperclip.png" >
           </button>
@@ -84,7 +92,7 @@
        <!-- PREFERENCES -->
 
     <label class="field">
-      Preferred job location
+      Location
       <input 
        name="location"
        type="text"
@@ -132,6 +140,5 @@
 
 
     </form>
-  </section>
 </body>
 </html>

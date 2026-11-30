@@ -23,6 +23,22 @@ document.getElementById("navbar").innerHTML = `
 
 const links = document.querySelectorAll(".navbar a");
 
+// Stop the normal link navigation until Supabase has ended this login session.
+document.getElementById("logout").addEventListener("click", async function (event) {
+  event.preventDefault();
+  if (!sessionStorage.getItem("accessToken")) {
+    clearSession();
+    window.location.href = "login.html";
+    return;
+  }
+  try {
+    await logOut();
+  } catch (error) {
+    // Keep the session if the server is unavailable so the user can retry.
+    window.alert(error.message);
+  }
+});
+
 for (let i = 0; i < links.length; i++) {
 
   /* if a link path matches currently active path then said link is active*/

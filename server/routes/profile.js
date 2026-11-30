@@ -3,27 +3,12 @@ const formidable = require("formidable");
 const fs = require("fs");
 const router = express.Router();
 const supabase = require("../config/supabase");
+const { requireUser } = require("../middleware/account");
 
 
-//request profile page
-router.use(async function (req, res, next) {
-  try {
-    const token = req.headers.authorization;
-
-    if (!token) {
-      return res.status(401).json({ error: "You are not logged in." });
-    }
-    const result = await supabase.auth.getUser(token);
-
-   if (result.error || !result.data.user) {
-  console.error("Login verification failed:", result.error);
-  return res.status(401).json({ error: "Error: Try again to login." });
-}
-
-    req.user = result.data.user; next();
-  } catch (error) {  res.status(500).json({ error: "Cant seem to reach the account." }); //server connection issue
-  }
-});
+// Every profile route uses the verified login, never an ID sent by the browser.
+// The shared middleware accepts raw tokens and Bearer tokens and prevents caching.
+router.use(requireUser);
 router.get("/", async function (req, res) {
   try {
     const result = await supabase
@@ -34,7 +19,16 @@ router.get("/", async function (req, res) {
 
     if (result.error) {throw result.error; }
 
-    res.json({ profile: result.data });
+    // Read the stored role instead of trusting editable account metadata.
+    const recruiter = await supabase.from("recruiters")
+      .select("user_id").eq("user_id", req.user.id).maybeSingle();
+    if (recruiter.error) { throw recruiter.error; }
+    res.json({
+      profile: result.data,
+      accountType: recruiter.data ? "recruiter" : "job_seeker",
+      // These defaults help a new user fill in their first profile.
+      user: { fullName: req.user.user_metadata?.full_name || "", email: req.user.email }
+    });
 
    } catch (error) {
     console.error("Profile loading error:", error);
@@ -114,7 +108,7 @@ router.post("/", function (req, res) {
 
    //req the resume and our fields
   form.parse(req, async function (err, fields, files) {
-    const resume = files.resume?.[0];
+    const resume = files?.resume?.[0];
     let uploadedResume = "";
 
     try {
@@ -186,7 +180,7 @@ router.post("/", function (req, res) {
       }
 
       if (resume) {
-        const extension = resume.originalFilename
+        const extension = (resume.originalFilename || "")
           .split(".").pop().toLowerCase();
 
         if (!["pdf", "doc", "docx"].includes(extension)) {
@@ -225,9 +219,9 @@ router.post("/", function (req, res) {
       } else if (previousUserFormData.data && previousUserFormData.data.resume_path) {
         profile.resume_name = previousUserFormData.data.resume_name;
         profile.resume_path = previousUserFormData.data.resume_path;
-      } else {
-        return res.status(400).json({ error: "Please select a résumé." });
       }
+      // A résumé is optional when saving either account type's profile.
+      // Job applications still require one in the existing application route.
 
       profile.updated_at = new Date().toISOString();
 
