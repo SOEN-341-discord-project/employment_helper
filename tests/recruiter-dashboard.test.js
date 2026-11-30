@@ -69,11 +69,22 @@ async function startDashboard() {
     { id: 3, applicant_name: "Casey", status: "Applied", created_at: "2026-11-09T12:00:00" }
   ];
 
+  // Every applicant URL the dashboard requests, so tests can check the filters it sent.
+  const requests = [];
   // Supply sample data so the tests can run without a server or Supabase.
   async function apiRequest(url, method, body) {
     // Return a copy of the posting, like a fresh response from the server.
     if (url === "/api/recruiter/jobs") { return [{ ...job }]; }
-    if (url === "/api/recruiter/jobs/1/applications") { return applications; }
+    if (url.startsWith("/api/recruiter/jobs/1/applications")) {
+      // Act like the server: remember the URL, then return only the matching applicants.
+      requests.push(url);
+      const query = new URL(url, "http://test").searchParams;
+      return applications.filter(application =>
+        (!query.has("status") || application.status === query.get("status")) &&
+        (!query.has("from") || new Date(application.created_at) >= new Date(query.get("from"))) &&
+        (!query.has("to") || new Date(application.created_at) < new Date(query.get("to")))
+      );
+    }
     if (url === "/api/recruiter/jobs/1" && method === "PATCH") {
       // PATCH changes the sample posting, just like Archive or Restore would on the server.
       job.is_active = body.is_active;
@@ -87,12 +98,14 @@ async function startDashboard() {
     document,
     makeText: (_tag, text) => element(text),
     showDate: date => new Date(date).toLocaleDateString(),
-    apiRequest
+    apiRequest,
+    URLSearchParams // The sandbox only has what we give it, and recruiter.js now uses this.
   });
   // Run the actual dashboard script in the test environment.
   await vm.runInContext(dashboardCode, context);
   // Load the posting's applications, as if the recruiter had clicked View applicants.
   await vm.runInContext("loadApplicants({ id: 1, title: 'Developer' })", context);
+  elements.requests = requests;
   return elements;
 }
 
@@ -130,42 +143,73 @@ test("US-16 archives and restores a posting", async () => {
   assert.equal(posting().hidden, false);
 });
 
+// Filters now reload from the server, so wait for that request to finish.
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
 test("US-17 filters applications by status", async () => {
   const elements = await startDashboard();
-  // Choose Applied. Blake has Interview and should be hidden.
+  // Choose Applied. Blake has Interview and should be left out.
   elements.applicantStatus.value = "Applied";
   elements.applicantStatus.handlers.change();
+  await settle();
+  assert.match(elements.requests.at(-1), /status=Applied/);
   assert.deepEqual(visibleApplicants(elements), ["Avery", "Casey"]);
 });
 
-test("US-17 filters applications by application date", async () => {
+test("US-17 filters applications by a date range", async () => {
   const elements = await startDashboard();
-  // Choose November 8. Casey applied on November 9 and should be hidden.
-  elements.applicantDate.value = "2026-11-08";
-  elements.applicantDate.handlers.change();
+  // From and To on the same day keep only that day. Casey applied on November 9.
+  elements.applicantFrom.value = "2026-11-08";
+  elements.applicantTo.value = "2026-11-08";
+  elements.applicantTo.handlers.change();
+  await settle();
   assert.deepEqual(visibleApplicants(elements), ["Avery", "Blake"]);
 });
 
-test("US-17 combines both filters and shows the matching count", async () => {
+test("US-17 a From date alone keeps applications on or after it", async () => {
+  const elements = await startDashboard();
+  elements.applicantFrom.value = "2026-11-09";
+  elements.applicantFrom.handlers.change();
+  await settle();
+  assert.doesNotMatch(elements.requests.at(-1), /to=/);
+  assert.deepEqual(visibleApplicants(elements), ["Casey"]);
+});
+
+test("US-17 a To date alone keeps applications on or before it", async () => {
+  const elements = await startDashboard();
+  elements.applicantTo.value = "2026-11-08";
+  elements.applicantTo.handlers.change();
+  await settle();
+  assert.doesNotMatch(elements.requests.at(-1), /from=/);
+  assert.deepEqual(visibleApplicants(elements), ["Avery", "Blake"]);
+});
+
+test("US-17 combines status and dates and shows the matching count", async () => {
   const elements = await startDashboard();
   // Avery is the only applicant who matches both the status and the date.
   elements.applicantStatus.value = "Applied";
-  elements.applicantDate.value = "2026-11-08";
-  elements.applicantDate.handlers.change();
+  elements.applicantFrom.value = "2026-11-08";
+  elements.applicantTo.value = "2026-11-08";
+  elements.applicantTo.handlers.change();
+  await settle();
   assert.deepEqual(visibleApplicants(elements), ["Avery"]);
-  assert.equal(elements.applicantMessage.textContent, "Showing 1 of 3 applications.");
+  assert.equal(elements.applicantMessage.textContent, "Showing 1 application.");
 });
 
-test("US-17 clears both filters and shows all applications", async () => {
+test("US-17 clears every filter and shows all applications", async () => {
   const elements = await startDashboard();
-  // Apply both filters first so Clear filters has something to reset.
+  // Apply filters first so Clear filters has something to reset.
   elements.applicantStatus.value = "Applied";
-  elements.applicantDate.value = "2026-11-08";
-  elements.applicantDate.handlers.change();
-  // Simulate the click, then check both menu values and the visible list.
+  elements.applicantFrom.value = "2026-11-08";
+  elements.applicantTo.value = "2026-11-08";
+  elements.applicantTo.handlers.change();
+  await settle();
   elements.clearApplicantFilters.handlers.click();
+  await settle();
   assert.equal(elements.applicantStatus.value, "");
-  assert.equal(elements.applicantDate.value, "");
+  assert.equal(elements.applicantFrom.value, "");
+  assert.equal(elements.applicantTo.value, "");
+  assert.match(elements.requests.at(-1), /\/applications$/);
   assert.deepEqual(visibleApplicants(elements), ["Avery", "Blake", "Casey"]);
 });
 
