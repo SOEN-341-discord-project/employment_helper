@@ -3,7 +3,7 @@ const router = express.Router();
 const supabase = require("../config/supabase");
 const { PDFParse } = require("pdf-parse");
 const axios = require("axios");
-
+const { buildPrompt } = require("../aiFeedbackPrompt");
 // Check if the user is logged in
 router.use(async (req, res, next) => {
   try {
@@ -32,6 +32,30 @@ router.use(async (req, res, next) => {
 // Get the user's resume for AI feedback
 router.post("/", async (req, res) => {
   try {
+    const jobId = req.body.jobId;
+
+if (!jobId) {
+  return res.status(400).json({
+    error: "Please select a job."
+  });
+}
+// Get the selected job
+const { data: job, error: jobError } = await supabase
+  .from("jobs")
+  .select("*")
+  .eq("id", jobId)
+  .maybeSingle();
+
+if (jobError) {
+  throw jobError;
+}
+
+if (!job) {
+  return res.status(404).json({
+    error: "Job not found."
+  });
+}
+
     const { data, error } = await supabase
       .from("career_profiles")
       .select("resume_name, resume_path")
@@ -68,21 +92,8 @@ router.post("/", async (req, res) => {
 
     const resumeText = pdfData.text;
 
-    // Ask Gemini to give feedback on the resume
-    const prompt = `
-    Give feedback on this resume.
-
-    Tell me:
-    1. Three strengths
-    2. Three things to improve
-    3. Three recommendations
-
-    Write in plain text. Do not use Markdown, hashtags, or asterisks.
-    Put each point on a separate line.
-
-    Resume:
-    ${resumeText}
-    `;
+    // Ask Gemini to compare the resume with the selected job
+    const prompt = buildPrompt(job, resumeText);
 
     const geminiResponse = await axios.post(
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
