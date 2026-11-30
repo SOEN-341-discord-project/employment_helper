@@ -1,0 +1,20 @@
+Jamar Warner-Johnson A.I. declaration 40253688
+
+AI used as a 
+https://chatgpt.com/share/6b0adce1-5610-83e9-bb1e-f2714ddd35d9
+Purpose of AI: 
+I used it to ask about specific questions relating to static code analysis, the extensions for which would applicable and which would work in my current setup. Asked it specific questions about how it would integrate well into the project.
+
+https://blog.jetbrains.com/qodana/2026/04/best-static-code-analysis-tools/#which-static-code-analysis-tool-should-you-choose
+I also consulted this website in order to see and understand other possible static code analysis tools I could use. I then prompted for a static code analysis tool for html.
+
+AI Suggested Content: Chatgpt explained how I can implement the static code analysis tools. I then asked it about the project structure and which it would recommend depending on the languages. The uses of static analysis tools and other important information.
+
+Validation: I then used what it taught to verify the code status and then see errors in the code which are listed in the static analysis file. 
+
+Decision: Used the explanations and it helped to identify type errors and function declarations. If a function was unused or if something was undefined.
+
+Reflection: I learned the direct hands on use of static analysis tools and how they can be used to verify code which appears to be correct but will still have bugs due to typos. This was an issue in sprint 3 where I implemented the code correctly however failed the implementation initially due to a function being named incorrectly and the backend and frontend not being connected correctly. 
+
+Responsible person:
+Jamar Warner-Johnson
