@@ -1,0 +1,12 @@
+I wanted to know if the My applications page would still show both cards when the first application was missing its job details. 
+ChatGPT helped me turn that into a test and explained why hardcoded data was useful. I used two sample applications so I could 
+check the same case every time. I put the one with missing details 
+first because that was where the page used to stop. I put an Engineer job at Facebook second so I could check that the page kept going
+I expected the first card to say “Job application” and the second to say Engineers.”ChatGPT also introduced me to Node’s vm module, 
+which I loaded with const vm = require("node:vm");. I used its runInNewContext() function to run the actual client/applications.js 
+code without opening a browser. I gave it a simple version of document where it could build the cards 
+and an apiRequest function that returned my sample data. Once the page code ran,then  I checked that it created two cards and used a loop to compare each card’s title and status with what I expected
+
+I also used Codex to help me figure out why the Recruiter link still showed up for job seekers. 
+
+It helped me spot where I had gone wrong with the routing. I had tried to control the link from the server route alone.
