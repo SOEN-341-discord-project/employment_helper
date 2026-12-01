@@ -17,13 +17,16 @@ async function loadApplications() {
     applicationMessage.textContent = applications.length + " application(s). Refresh to check for updates.";
     for (const application of applications) {
       // jobs is included by the server's foreign-key query.
-      const job = application.jobs;
+      const job = application.jobs || {};
       const card = document.createElement("article");
       card.className = "panel application-card";
 
       const heading = document.createElement("div");
-      heading.appendChild(makeText("h2", job.title));
-      heading.appendChild(makeText("p", job.company + " · " + job.location, "muted"));
+      heading.appendChild(makeText("h2", job.title || "Job application"));
+      if (job.company || job.location) {
+        const details = [job.company, job.location].filter(Boolean).join(" · ");
+        heading.appendChild(makeText("p", details, "muted"));
+      }
       card.appendChild(heading);
 
       // data-status lets CSS give each status a readable badge color.
@@ -31,7 +34,7 @@ async function loadApplications() {
       badge.dataset.status = application.status;
       card.appendChild(badge);
       card.appendChild(makeText("p", "Applied on " + showDate(application.created_at), "muted small"));
-      if (!job.is_active) {
+      if (job.is_active === false) {
         card.appendChild(makeText("p", "This posting is closed. Your application is still saved.", "muted small"));
       }
       applicationList.appendChild(card);
@@ -44,4 +47,4 @@ async function loadApplications() {
 }
 
 refreshApplications.addEventListener("click", loadApplications);
-loadApplications(); // Show saved applications as soon as the page opens.
+loadApplications(); 

@@ -4,10 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My applications | CareerConnect</title>
-  <!-- Reuse the existing navigation and add styling only for the new pages. -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+
   <link rel="stylesheet" href="navbar.css">
-  <link rel="stylesheet" href="feature-pages.css">
-  <!-- defer runs these scripts after the HTML is ready, in this order. -->
+  <link rel="stylesheet" href="profile.css">
+
+  <style>
+    .application-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .application-actions a {
+      color: #222;
+      font-size: 12px;
+    }
+
+    .application-card {
+      padding: 14px 0;
+      border-top: 1px solid #ddd;
+    }
+
+    .application-card p {
+      margin: 5px 0;
+      color: #666;
+      font-size: 12px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin: 4px 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+
   <script src="session.js" defer></script>
   <script src="navbar.js" defer></script>
   <script src="feature-api.js" defer></script>
@@ -15,23 +52,20 @@
 </head>
 <body>
   <div id="navbar"></div>
-  <main class="workspace">
-    <header class="page-heading">
-      <div>
-        <p class="eyebrow">YOUR JOB SEARCH</p>
-        <h1>My applications</h1>
-        <p class="muted">See where you applied and follow your next steps.</p>
-      </div>
-      <a class="primary link-button" href="jobs.html">Find a job</a>
-    </header>
 
-    <!-- Refresh shows status changes made by a recruiter. -->
-    <div class="toolbar">
-      <p id="applicationMessage" role="status">Loading applications...</p>
+  <main class="profile">
+    <h1 class="profile-title">My applications</h1>
+
+    <p id="applicationMessage" class="comment" role="status">
+      Loading applications...
+    </p>
+
+    <div class="application-actions">
       <button id="refreshApplications" type="button">Refresh status</button>
+      <a href="jobs.html">Find a job</a>
     </div>
-    <!-- JavaScript inserts the user's application cards here. -->
-    <div id="applicationList" class="card-list"></div>
+
+    <div id="applicationList"></div>
   </main>
 </body>
 </html>

@@ -9,6 +9,10 @@ const router = express.Router();
 // Both checks run before every route in this file.
 router.use(requireUser, requireRecruiter);
 
+router.get("/access", function (req, res) {
+  res.sendStatus(200);
+});
+
 const statuses = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
 // Look up a posting AND its owner together. Knowing a job ID is not permission.
