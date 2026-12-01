@@ -1,0 +1,20 @@
+Sprint 4 Contribution Log: Arman Zakarian
+Student ID 40343037
+Feature 3 : Job Application Submission and Tracking
+Branch sprint4/feature3-applications
+Total estimated time : 7 hours
+My work
+In Sprint 3, I worked on notifications and the recruiter’s interview date and time field. In Sprint 4, I focused on what applicants see after they apply.
+- Application history. In client/applications.js, one missing job could stop the page from showing the applications after it. I fixed this so the card shows “Job application” if the title is missing. It still shows the status, date applied, and any available company or location. The closed-posting message appears only when the job is marked closed.
+- Page design. I used the Profile stylesheet to give My Applications the same font and centered layout. I kept the Refresh status button. On Profile, I improved the spacing around the résumé links, job selector, and AI feedback button.
+- Navigation. I reused the backend recruiter check in a new access route. In client/navbar.js, the Recruiter link stays hidden until the server confirms the user is a recruiter. I also fixed the merge conflict with Giorgio’s Feature 5 changes so his Dashboard link and my recruiter check both work. Conflict resolution commit — https://github.com/SOEN-341-discord-project/employment_helper/commit/7f5779c876ca261c93ec3124413446442bc1fa3f
+User stories and acceptance tests
+- US-07 — Submit an application. I applied to the SOFTWARE posting at myCompany with my saved résumé. I saw the success message and checked that the same job showed up as Applied in My apps. Test #38 — https://github.com/SOEN-341-discord-project/employment_helper/issues/38#issuecomment-7301023780
+- US-07 — Prevent duplicates. I tried applying again and saw the “already applied” message. I refreshed My apps and confirmed there was only one entry for that posting. Test #39 — https://github.com/SOEN-341-discord-project/employment_helper/issues/39#issuecomment-7301216997
+- US-08 — Track status changes. I kept the seeker and recruiter accounts open in separate windows. As the recruiter, I saved Under Review, Interview with a future date and time, Offered, and Rejected. After each save, I refreshed My apps and checked the status on the same SOFTWARE card. Including Applied, I verified all five statuses. Test results on #46 — https://github.com/SOEN-341-discord-project/employment_helper/issues/46#issuecomment-7301188375
+Automated test and CI
+I added one regression test in tests/applications.test.js. It runs the actual client/applications.js with two sample applications. I put the missing job first to check that the second card, an Engineer job at Facebook in Montreal, still appeared. The test checks that both cards appear, then loops through them to check each title and status.
+
+I ran node.exe --test --test-reporter=spec. All 11 local tests passed, including mine. Project CI also passed on my pull request. GitHub Actions run #100 — https://github.com/SOEN-341-discord-project/employment_helper/actions/runs/46575264391
+
+Code and test commit — https://github.com/SOEN-341-discord-project/employment_helper/commit/341f9a73d4fcf5253fa0b925ec698e92c7297058   PR #72 merged into master — https://github.com/SOEN-341-discord-project/employment_helper/pull/72
