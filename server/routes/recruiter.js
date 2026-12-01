@@ -6,6 +6,10 @@ const router = express.Router();
 // Both checks run before every route in this file.
 router.use(requireUser, requireRecruiter);
 
+router.get("/access", function (req, res) {
+  res.sendStatus(200);
+});
+
 const statuses = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
 // Validate on the server too: browser form checks can be bypassed.

@@ -99,3 +99,26 @@ body {
   line-height: 1.5;
   font-size: 12px;
 }
+
+
+#profileForm .profile-title {
+  margin: 18px 0 24px;
+}
+
+#profileForm #resumeLinks {
+  margin: 8px 0 16px;
+}
+
+#profileForm #resumeLinks a {
+  color: #222;
+  font-size: 12px;
+}
+
+#profileForm label[for="aiJobSelect"] {
+  display: block;
+  margin-bottom: 4px;
+}
+
+#profileForm #aiFeedbackButton {
+  margin-top: 10px;
+}

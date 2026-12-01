@@ -9,7 +9,7 @@ document.getElementById("navbar").innerHTML = `
 
     <!-- Features 3 and 4: links to the two new pages. -->
     <a href="applications.html" class="nav-label">My apps</a>
-    <a href="recruiter.html" class="nav-label">Recruiter</a>
+    <a id="recruiterLink" href="recruiter.html" class="nav-label" style="display: none;">Recruiter</a>
 
     <a href="notifications.html" title="Notifications">
       <img src="notifications.png" >
@@ -30,3 +30,29 @@ for (let i = 0; i < links.length; i++) {
     links[i].classList.add("active");
   }
 }
+
+
+async function showRecruiterLink() {
+  const token = sessionStorage.getItem("accessToken");
+  if (!token) return;
+
+  try {
+    let response;
+
+    if (typeof authenticatedFetch === "function") {
+      response = await authenticatedFetch("/api/recruiter/access");
+    } else {
+      response = await fetch("/api/recruiter/access", {
+        headers: { Authorization: token }
+      });
+    }
+
+    if (response.ok) {
+      document.getElementById("recruiterLink").style.display = "";
+    }
+  } catch (error) {
+    console.error("Could not check recruiter access:", error);
+  }
+}
+
+showRecruiterLink();

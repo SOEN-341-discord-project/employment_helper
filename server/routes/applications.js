@@ -3,10 +3,8 @@ const supabase = require("../config/supabase");
 const { requireUser, isValidId } = require("../middleware/account");
 const router = express.Router();
 
-// All application routes require a verified login.
 router.use(requireUser);
 
-// GET /api/applications: show only the logged-in user's applications.
 router.get("/", async function (req, res) {
   try {
     const { data, error } = await supabase
@@ -24,7 +22,6 @@ router.get("/", async function (req, res) {
   }
 });
 
-// POST /api/applications: apply using the résumé already saved in the profile.
 router.post("/", async function (req, res) {
   const jobId = req.body?.job_id;
   if (!isValidId(jobId)) {
@@ -32,7 +29,7 @@ router.post("/", async function (req, res) {
   }
 
   try {
-    // A closed or missing posting cannot receive new applications.
+   
     const job = await supabase.from("jobs")
       .select("id, title, recruiter_id, is_active")
       .eq("id", jobId).maybeSingle();
@@ -44,7 +41,7 @@ router.post("/", async function (req, res) {
       return res.status(400).json({ error: "You cannot apply to your own posting." });
     }
 
-    // Read the applicant's details from their own saved profile.
+   
     const profile = await supabase.from("career_profiles")
       .select("name, email, resume_name, resume_path")
       .eq("id", req.user.id).maybeSingle();
@@ -56,7 +53,7 @@ router.post("/", async function (req, res) {
     const { data: application, error } = await supabase.from("applications").insert({
       job_id: job.data.id,
       applicant_id: req.user.id,
-      // Keep the details submitted today, even if the profile changes later.
+     
       applicant_name: profile.data.name,
       applicant_email: profile.data.email,
       resume_name: profile.data.resume_name,
@@ -66,27 +63,26 @@ router.post("/", async function (req, res) {
     .select("id")
     .single();
 
-    // A database uniqueness rule also prevents two rapid clicks creating duplicates.
     if (error?.code === "23505") {
       return res.status(409).json({ error: "You have already applied to this job." });
     }
     if (error) { throw error; }
 
     if (job.data.recruiter_id) {
-  const { error: notificationError } = await supabase
-    .from("notifications")
-    .insert({
-      recipient_id: job.data.recruiter_id,
-      type: "new_application",
-      message: `${profile.data.name} applied for ${job.data.title}.`,
-      job_id: job.data.id,
-      application_id: application.id
-    });
+      const { error: notificationError } = await supabase
+        .from("notifications")
+        .insert({
+          recipient_id: job.data.recruiter_id,
+          type: "new_application",
+          message: `${profile.data.name} applied for ${job.data.title}.`,
+          job_id: job.data.id,
+          application_id: application.id
+        });
 
-  if (notificationError) {
-    console.error("Recruiter notification creation failed:", notificationError);
-  }
-}
+      if (notificationError) {
+        console.error("Recruiter notification creation failed:", notificationError);
+      }
+    }
 
     res.status(201).json({ message: "Application submitted successfully! Track it in My applications." });
   } catch (error) {
