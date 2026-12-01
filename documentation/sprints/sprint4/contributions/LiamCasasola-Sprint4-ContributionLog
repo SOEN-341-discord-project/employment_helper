@@ -1,0 +1,8 @@
+Liam Casasola - Sprint 4 - Contribution Log
+
+Bug fixes:
+ - I expanded on the keyword searching by also searches job rerquirements by adding requirements to the list of searched elements. 
+ - I cleared old search results when starting a new search.
+
+Testing:
+ -  I added a new job search test that all the functionalities related to feature 2 (Job Search and Listings).
