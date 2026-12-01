@@ -28,7 +28,7 @@ router.get("/", async (req, res) => {
         if (cleanKeyword) {
             // ilike is not case sensitive, % means "anything before/after"
             query = query.or(
-                `title.ilike.%${cleanKeyword}%,company.ilike.%${cleanKeyword}%,description.ilike.%${cleanKeyword}%`
+                `title.ilike.%${cleanKeyword}%,company.ilike.%${cleanKeyword}%,description.ilike.%${cleanKeyword}%,requirements.ilike.%${cleanKeyword}%`
             );
         }
     }
