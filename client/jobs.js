@@ -20,6 +20,7 @@ async function loadJobs() {
   if (category) { params.append("category", category); }
 
   message.textContent = "Loading jobs...";
+  jobList.innerHTML = "";
 
   try {
     const response = await fetch("/api/jobs?" + params.toString());
