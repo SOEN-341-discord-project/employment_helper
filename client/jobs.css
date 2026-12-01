@@ -110,3 +110,47 @@ body {
 .job-details p { margin: 0; }
 .job-details ul { margin: 0; padding-left: 18px; }
 .job-posted { margin-top: 12px; font-size: 11px; color: #777; }
+
+
+/* Sprint 4: AI job matching */
+
+.ai-matching {
+  background: #f5f7ff;
+  border: 1px solid #dce2f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 24px 0;
+}
+
+.ai-matching h2 {
+  margin-top: 0;
+}
+
+.ai-privacy {
+  font-size: 13px;
+  color: #666;
+}
+
+.ai-match-card {
+  background: white;
+  border: 1px solid #dce2f0;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.ai-match-score {
+  color: #16834b;
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.ai-match-card p {
+  line-height: 1.5;
+}
+
+#aiMatchButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

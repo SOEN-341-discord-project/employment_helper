@@ -6,6 +6,7 @@
   <title>Recruiter dashboard | CareerConnect</title>
   <link rel="stylesheet" href="navbar.css">
   <link rel="stylesheet" href="feature-pages.css">
+  <script src="session.js" defer></script>
   <script src="navbar.js" defer></script>
   <script src="feature-api.js" defer></script>
   <script src="recruiter.js" defer></script>
@@ -58,6 +59,10 @@
                 </select>
               </label>
             </div>
+            <!-- Recruiters can leave the deadline empty for postings that stay open. -->
+            <label>Application closing date (optional)
+              <input name="closing_date" type="date" max="9999-12-31">
+            </label>
             <label>Description
               <textarea name="description" rows="4" required maxlength="10000" placeholder="What will the person do?"></textarea>
             </label>
@@ -94,8 +99,11 @@
               <option value="">All statuses</option>
             </select>
           </label>
-          <label>Applied on
-            <input type="date" id="applicantDate">
+          <label>Applied from
+            <input type="date" id="applicantFrom">
+          </label>
+          <label> To
+            <input type="date" id="applicantTo">
           </label>
           <button type="button" id="clearApplicantFilters">Clear filters</button>
         </div>

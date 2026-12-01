@@ -7,8 +7,9 @@ document.getElementById("navbar").innerHTML = `
       <img src="profile.png" >
     </a>
 
-    <!-- Features 3 and 4: links to the two new pages. -->
+    <!-- Link application tracking and the job seeker's analytics dashboard from the shared menu. -->
     <a href="applications.html" class="nav-label">My apps</a>
+        <a href="dashboard.html" class="nav-label">Dashboard</a>
     <a id="recruiterLink" href="recruiter.html" class="nav-label" style="display: none;">Recruiter</a>
 
     <a href="notifications.html" title="Notifications">
@@ -22,6 +23,22 @@ document.getElementById("navbar").innerHTML = `
 `;
 
 const links = document.querySelectorAll(".navbar a");
+
+// Stop the normal link navigation until Supabase has ended this login session.
+document.getElementById("logout").addEventListener("click", async function (event) {
+  event.preventDefault();
+  if (!sessionStorage.getItem("accessToken")) {
+    clearSession();
+    window.location.href = "login.html";
+    return;
+  }
+  try {
+    await logOut();
+  } catch (error) {
+    // Keep the session if the server is unavailable so the user can retry.
+    window.alert(error.message);
+  }
+});
 
 for (let i = 0; i < links.length; i++) {
 

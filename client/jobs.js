@@ -125,6 +125,12 @@ function makeJobCard(job) {
   details.appendChild(reqList);
   details.appendChild(posted);
 
+  // Show the calendar date as stored so time zone conversion cannot shift the deadline.
+  const deadline = document.createElement("p");
+  deadline.className = "job-posted";
+  deadline.textContent = job.closing_date ? "Apply by " + job.closing_date : "No deadline listed";
+  details.appendChild(deadline);
+
   // Feature 3: apply to this job using the résumé saved in the profile.
   const applyNote = document.createElement("p");
   applyNote.textContent = "Applying shares your saved name, email, and résumé with this employer.";
@@ -145,7 +151,7 @@ function makeJobCard(job) {
     applyButton.disabled = true; // Prevent repeated clicks while saving.
     applyMessage.textContent = "Submitting application...";
     try {
-      const response = await fetch("/api/applications", {
+      const response = await authenticatedFetch("/api/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: token },
         body: JSON.stringify({ job_id: job.id })
@@ -197,3 +203,77 @@ clearButton.addEventListener("click", function () {
 
 // show all the jobs when the page first opens
 loadJobs();
+
+// Sprint 4: AI-powered job matching
+const aiMatchButton = document.getElementById("aiMatchButton");
+const aiMatchMessage = document.getElementById("aiMatchMessage");
+const aiMatchResults = document.getElementById("aiMatchResults");
+
+aiMatchButton.addEventListener("click", async function () {
+  const token = sessionStorage.getItem("accessToken");
+
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  aiMatchButton.disabled = true;
+  aiMatchMessage.textContent = "Analyzing your resume and matching jobs...";
+  aiMatchResults.replaceChildren();
+
+  try {
+    const response = await authenticatedFetch(
+      "/api/ai-job-matching",
+      {
+        method: "POST"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      aiMatchMessage.textContent =
+        data.error || "Unable to generate matches.";
+      return;
+    }
+
+    if (!data.matches.length) {
+      aiMatchMessage.textContent =
+        "No suitable jobs found for your resume.";
+      return;
+    }
+
+    aiMatchMessage.textContent =
+      data.matches.length + " personalized job matches found.";
+
+    data.matches.forEach(function (match) {
+      const card = document.createElement("div");
+      card.className = "ai-match-card";
+
+      const score = document.createElement("h3");
+      score.className = "ai-match-score";
+      score.textContent = match.matchScore + "% AI match";
+
+      const reason = document.createElement("p");
+      reason.textContent = "Why you match: " + match.reason;
+
+      const missing = document.createElement("p");
+      missing.textContent = match.missingSkills.length
+        ? "Missing skills: " + match.missingSkills.join(", ")
+        : "No missing skills identified.";
+
+      card.appendChild(score);
+      card.appendChild(reason);
+      card.appendChild(missing);
+      card.appendChild(makeJobCard(match.job));
+
+      aiMatchResults.appendChild(card);
+    });
+
+  } catch (error) {
+    aiMatchMessage.textContent =
+      "Unable to generate job matches. Please try again.";
+  } finally {
+    aiMatchButton.disabled = false;
+  }
+});

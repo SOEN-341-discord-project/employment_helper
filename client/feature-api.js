@@ -14,7 +14,8 @@ async function apiRequest(url, method = "GET", body = null) {
     options.body = JSON.stringify(body); // Turn a JavaScript object into JSON text.
   }
 
-  const response = await fetch(url, options);
+  // The session helper renews an expired token before sending this request.
+  const response = await authenticatedFetch(url, options);
   const data = await response.json();
   if (!response.ok) { throw new Error(data.error || "The request failed. Please try again."); }
   return data;

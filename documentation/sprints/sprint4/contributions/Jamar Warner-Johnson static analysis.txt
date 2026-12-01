@@ -1,0 +1,46 @@
+Jamar Warner-Johnson static analysis log: 40253688 Sprint 4
+
+
+in server/routes/recruiter.js
+  120:20  error  'NumberisNaN' is not defined                no-undef
+  141:17  error  'query' is assigned a value but never used  no-unused-vars
+  145:33  error  'quert' is not defined                      no-undef
+I forgot to put a period between Number and isNan giving this error. Typo between query and quert as quert was never defined and query was sitting unused.
+
+
+did a scan of every single html file in the project and received these errors
+\client\register.html
+      L9 |  </head>
+            ^ <title> must be present in <head> tag. (title-require)
+
+\client\profile.html
+      L15 |</head>
+           ^ <title> must be present in <head> tag. (title-require)
+      L135 |  </section>
+              ^ Tag must be paired, no start tag: [ </section> ] (tag-pair)
+
+\client\login.html
+      L9 |  </head>
+            ^ <title> must be present in <head> tag. (title-require)
+
+running eslint in dashboard.js returned these errors:
+ 21:13  error  'apiRequest' is not defined  no-undef
+   22:13  error  'apiRequest' is not defined  no-undef
+   58:13  error  'makeText' is not defined    no-undef
+   59:13  error  'makeText' is not defined    no-undef
+   76:13  error  'makeText' is not defined    no-undef
+   89:13  error  'makeText' is not defined    no-undef
+   90:13  error  'makeText' is not defined    no-undef
+  111:13  error  'makeText' is not defined    no-undef
+  136:13  error  'makeText' is not defined    no-undef
+  138:13  error  'makeText' is not defined    no-undef
+  170:13  error  'makeText' is not defined    no-undef
+  171:13  error  'makeText' is not defined    no-undef
+  178:23  error  'makeText' is not defined    no-undef
+  184:13  error  'makeText' is not defined    no-undef
+  184:38  error  'showDate' is not defined    no-undef
+
+
+Contributions:
+I added the ability to sort people by date be it from specific dates or from when the application was received. Some of the features were already implemented such as centralized job posting management and reviewing the candidates application statuses. 
+ 

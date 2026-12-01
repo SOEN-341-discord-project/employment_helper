@@ -12,8 +12,8 @@ const applicantsTitle = document.getElementById("applicantsTitle");
 const postingFilter = document.getElementById("postingFilter");
 const applicantFilters = document.getElementById("applicantFilters");
 const applicantStatus = document.getElementById("applicantStatus");
-const applicantDate = document.getElementById("applicantDate");
-
+const applicantFrom = document.getElementById("applicantFrom");
+const applicantTo = document.getElementById("applicantTo");
 let editingJobId = null; // null means the form is creating a new posting.
 let selectedJob = null; // The posting whose applicants are currently displayed.
 let applicantRequest = 0;
@@ -49,6 +49,8 @@ function editPosting(job) {
   for (const field of ["title", "company", "location", "category", "job_type", "description", "requirements"]) {
     postingForm.elements[field].value = job[field];
   }
+  // Restore the saved calendar date, or clear the input for an undated posting.
+  postingForm.elements.closing_date.value = job.closing_date ?? "";
   document.getElementById("formTitle").textContent = "Edit posting";
   savePosting.textContent = "Save changes";
   cancelEdit.hidden = false;
@@ -152,65 +154,86 @@ cancelEdit.addEventListener("click", function () {
 async function loadApplicants(job) {
   if (selectedJob?.id !== job.id) {
     applicantStatus.value = "";
-    applicantDate.value = "";
+    applicantFrom.value = "";
+    applicantTo.value = "";
   }
   selectedJob = job;
   const request = ++applicantRequest;
   applicantsTitle.textContent = "Applicants · " + job.title;
   applicantMessage.textContent = "Loading applicants...";
-  applicantFilters.hidden = true;
   applicantList.replaceChildren();
 
   try {
-    const applications = await apiRequest("/api/recruiter/jobs/" + job.id + "/applications");
+    const filters = readApplicantfilters();
+    const url = "/api/recruiter/jobs/" + job.id + "/applications" + (filters ? "?" + filters : "");
+    const applications = await apiRequest(url);
     // An older response must not replace the list from a newer request.
     if (request !== applicantRequest) { return; }
     for (const application of applications) {
       applicantList.appendChild(makeApplicantCard(application));
     }
     applicantFilters.hidden = false;
-    filterApplicants();
+    showApplicantCount(applications.length, filters !== "");
   } catch (error) {
     if (request === applicantRequest) { applicantMessage.textContent = error.message; }
   }
 }
+//Inputs become URL notes ie from, to status
+//Dates auto converted
 
-// Compare dates in the recruiter's local time, just like the date on each card.
-function filterApplicants() {
-  const status = applicantStatus.value;
-  const date = applicantDate.value;
-  const selectedDate = date ? new Date(date + "T00:00:00").toDateString() : "";
-  let visible = 0;
-
-  for (const card of applicantList.children) {
-    const matchesStatus = !status || card.dataset.status === status;
-    const matchesDate = !date || card.dataset.appliedDate === selectedDate;
-    card.hidden = !matchesStatus || !matchesDate;
-    if (!card.hidden) { visible++; }
+function readApplicantfilters() {
+  const params = new URLSearchParams();
+  if (applicantStatus.value) {
+    params.set("status", applicantStatus.value);
   }
 
-  const total = applicantList.children.length;
-  if (total === 0) {
-    applicantMessage.textContent = "No applications for this posting yet.";
-  } else if (visible === 0) {
-    applicantMessage.textContent = "No applications match these filters.";
-  } else {
-    applicantMessage.textContent = "Showing " + visible + " of " + total + " applications.";
+  if (applicantFrom.value){
+    params.set("from", new Date (applicantFrom.value + "T00:00:00").toISOString());
+
+  }
+
+  if (applicantTo.value) {
+    const end = new Date(applicantTo.value + "T00:00:00");
+    end.setDate(end.getDate() + 1);
+    params.set("to", end.toISOString());
+  }
+  return params.toString();
+
+}
+
+function showApplicantCount(count, filtered) {
+  if (count > 0) {
+    applicantMessage.textContent = "Showing " + count + " application" + (count === 1 ? "" : "s") + ".";
+  }
+  else if (filtered) {
+    applicantMessage.textContent = "No applications matsch these filteres";
+  }
+  else { 
+    applicantMessage.textContent = "No applications for this posting yet";
   }
 }
 
-applicantStatus.addEventListener("change", filterApplicants);
-applicantDate.addEventListener("change", filterApplicants);
-document.getElementById("clearApplicantFilters").addEventListener("click", function () {
+function reloadApplicants() { 
+  if (selectedJob) {
+    loadApplicants(selectedJob);
+  }
+}
+
+applicantStatus.addEventListener("change", reloadApplicants);
+applicantFrom.addEventListener("change", reloadApplicants);
+applicantTo.addEventListener("change", reloadApplicants);
+
+document.getElementById("clearApplicantFilters").addEventListener("click", function() {
   applicantStatus.value = "";
-  applicantDate.value = "";
-  filterApplicants();
+  applicantFrom.value  = "";
+  applicantTo.value = "";
+  reloadApplicants();
 });
+
 
 function makeApplicantCard(application) {
   const card = makeText("article", "", "panel applicant-card");
   card.dataset.status = application.status;
-  card.dataset.appliedDate = new Date(application.created_at).toDateString();
   card.appendChild(makeText("h2", application.applicant_name));
   card.appendChild(makeText("p", application.applicant_email, "muted small"));
   card.appendChild(makeText("p", "Applied on " + showDate(application.created_at), "muted small"));
@@ -294,9 +317,9 @@ function makeApplicantCard(application) {
       notice.textContent = data.message;
       card.dataset.status = select.value;
 
-      if (card.parentElement === applicantList) {
-        filterApplicants();
-        if (card.hidden) { applicantMessage.textContent += " " + data.message; }
+      if (card.parentElement === applicantList && applicantStatus.value && applicantStatus.value !== select.value) {
+        card.hidden = true;
+        applicantMessage.textContent = data.message;
       }
     } catch (error) {
       notice.textContent = error.message;

@@ -32,16 +32,18 @@
             </div>
           </fieldset>
           <div class="form">
-            <input name="fullName" type="text" placeholder="Name"   />
+            <input name="fullName" type="text" placeholder="Name" maxlength="100" autocomplete="name" required />
           </div>
           <div class="form">
             <input name="email" type="email" placeholder="Email"
-                autocomplete="email" required />
+                autocomplete="email" maxlength="254" required />
           </div>
 
           <div class="form">
+            <!-- Browser checks help users; the server checks these rules again. -->
             <input name="password" type="password" placeholder="Password"
-                     />
+                   minlength="8" maxlength="72" autocomplete="new-password" required />
+            <small>Use 8–72 characters, a number, and a symbol: ! @ # $ % ^ &amp; * ( )</small>
           </div>
 
          <p id="message" role="status"></p>
